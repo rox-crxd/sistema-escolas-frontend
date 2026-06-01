@@ -1,0 +1,42 @@
+<aside class="sidebar">
+  <div class="sidebar__header">
+    <div class="sidebar__logo">
+      <span class="sidebar__logo-icon">🎓</span>
+      <div>
+        <p class="sidebar__logo-title">SistemaEscolar</p>
+        <p class="sidebar__logo-sub">Panel Académico</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar__nav">
+    @for (item of menuFiltrado; track item.ruta) {
+      <a [routerLink]="item.ruta"
+         routerLinkActive="sidebar__link--active"
+         class="sidebar__link">
+        <span class="sidebar__link-icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__user">
+      <div class="sidebar__avatar">
+        {{ auth.usuarioActual?.nombre?.charAt(0) }}
+      </div>
+      <div class="sidebar__user-info">
+        <p class="sidebar__user-name">
+          {{ auth.usuarioActual?.nombre }}
+          {{ auth.usuarioActual?.apellido }}
+        </p>
+        <p class="sidebar__user-rol">
+          {{ auth.usuarioActual?.rol }}
+        </p>
+      </div>
+    </div>
+    <button class="sidebar__logout" (click)="cerrarSesion()">
+      Cerrar sesión
+    </button>
+  </div>
+</aside>

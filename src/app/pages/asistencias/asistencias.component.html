@@ -1,0 +1,139 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Asistencias</h1>
+      <p class="page__sub">Control de asistencia diaria</p>
+    </div>
+    <button class="btn btn--primary" (click)="abrirCrear()">
+      + Registrar asistencia
+    </button>
+  </div>
+
+  <div class="filtros">
+    <div class="field" style="flex:1; max-width:340px">
+      <label class="field__label">Alumno</label>
+      <select class="field__input" (change)="onAlumnoChange($event)">
+        <option value="">Seleccionar alumno...</option>
+        @for (a of alumnos; track a.id) {
+        <option [value]="a.id">
+          {{ a.nombre }} {{ a.apellido }} — {{ a.grado }}
+        </option>
+        }
+      </select>
+    </div>
+    <button class="btn btn--secondary" style="align-self:flex-end" (click)="cargarAsistencias()">Ver
+      asistencias</button>
+  </div>
+
+  <!-- Resumen rápido -->
+  @if (asistencias.length > 0) {
+  <div class="resumen">
+    <div class="resumen__card resumen__card--green">
+      <p class="resumen__num">
+        {{ asistencias | filterEstado:'PRESENTE' }}
+      </p>
+      <p class="resumen__label">Presentes</p>
+    </div>
+    <div class="resumen__card resumen__card--amber">
+      <p class="resumen__num">
+        {{ asistencias | filterEstado:'TARDE' }}
+      </p>
+      <p class="resumen__label">Tardanzas</p>
+    </div>
+    <div class="resumen__card resumen__card--red">
+      <p class="resumen__num">
+        {{ asistencias | filterEstado:'FALTA' }}
+      </p>
+      <p class="resumen__label">Faltas</p>
+    </div>
+  </div>
+  }
+
+  <div class="table-card">
+    @if (asistencias.length === 0) {
+    <div class="empty">
+      Selecciona un alumno para ver su asistencia
+    </div>
+    } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of asistencias; track a.id) {
+        <tr>
+          <td>{{ a.alumnoNombre }}</td>
+          <td>{{ a.fecha }}</td>
+          <td>
+            <span class="badge" [class]="'badge ' + claseEstado(a.estado)">
+              {{ labelEstado(a.estado) }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn-icon btn-icon--edit" (click)="abrirEditar(a)">✏</button>
+            <button class="btn-icon btn-icon--delete" (click)="pedirConfirmacion(a)">🗑</button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+    <app-confirm-dialog [visible]="mostrarConfirm" titulo="Eliminar asistencia" [mensaje]="'¿Eliminar el registro del '
+    + (asistenciaAEliminar?.fecha ?? '') + ' — '
+    + (asistenciaAEliminar?.estado ?? '') + '?'" labelConfirmar="Sí, eliminar" tipo="danger"
+      (confirmado)="onConfirmado()" (cancelado)="mostrarConfirm = false">
+    </app-confirm-dialog>
+  </div>
+
+  @if (mostrarModal) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">
+          {{ editando ? 'Editar asistencia' : 'Registrar asistencia'}}
+        </h2>
+        <button class="modal__close" (click)="cerrarModal()">✕</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="guardar()" class="modal__form">
+        <div class="form-grid">
+          <div class="field field--full">
+            <label class="field__label">Alumno *</label>
+            <select class="field__input" formControlName="alumnoId">
+              <option [value]="null">Seleccionar...</option>
+              @for (a of alumnos; track a.id) {
+              <option [value]="a.id">
+                {{ a.nombre }} {{ a.apellido }}
+              </option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label">Fecha *</label>
+            <input class="field__input" type="date" formControlName="fecha" />
+          </div>
+          <div class="field">
+            <label class="field__label">Estado *</label>
+            <select class="field__input" formControlName="estado">
+              <option value="">Seleccionar...</option>
+              @for (e of estados; track e.valor) {
+              <option [value]="e.valor">{{ e.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn--primary">
+            {{ editando ? 'Guardar cambios' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>

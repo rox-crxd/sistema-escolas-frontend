@@ -1,0 +1,85 @@
+<div class="dash">
+
+  <!-- Bienvenida -->
+  <div class="dash__bienvenida">
+    <div>
+      <h1 class="dash__titulo">
+        {{ saludo }},
+        {{ auth.usuarioActual?.nombre }} 👋
+      </h1>
+      <p class="dash__sub">
+        Panel de gestión escolar —
+        <span class="dash__rol">{{ auth.usuarioActual?.rol }}</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Tarjetas de estadísticas -->
+  <div class="stats">
+    <div class="stats__card">
+      <div class="stats__icon stats__icon--purple">👤</div>
+      <div class="stats__info">
+        <p class="stats__num">
+          @if (cargando) { — } @else { {{ totalAlumnos }} }
+        </p>
+        <p class="stats__label">Alumnos activos</p>
+      </div>
+    </div>
+
+    <div class="stats__card">
+      <div class="stats__icon stats__icon--teal">👥</div>
+      <div class="stats__info">
+        <p class="stats__num">
+          @if (cargando) { — } @else { {{ totalProfesores }} }
+        </p>
+        <p class="stats__label">Profesores</p>
+      </div>
+    </div>
+
+    <div class="stats__card">
+      <div class="stats__icon stats__icon--amber">📚</div>
+      <div class="stats__info">
+        <p class="stats__num">
+          @if (cargando) { — } @else { {{ totalCursos }} }
+        </p>
+        <p class="stats__label">Cursos registrados</p>
+      </div>
+    </div>
+
+    <div class="stats__card">
+      <div class="stats__icon stats__icon--green">🎓</div>
+      <div class="stats__info">
+        <p class="stats__num">2024</p>
+        <p class="stats__label">Año escolar activo</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos -->
+  <h2 class="dash__section-title">Accesos rápidos</h2>
+
+  <div class="accesos">
+    @for (a of accesosFiltrados; track a.ruta) {
+      <a [routerLink]="a.ruta"
+         class="acceso"
+         [class]="'acceso acceso--' + a.color">
+        <span class="acceso__icono">{{ a.icono }}</span>
+        <div class="acceso__texto">
+          <p class="acceso__titulo">{{ a.titulo }}</p>
+          <p class="acceso__desc">{{ a.descripcion }}</p>
+        </div>
+        <span class="acceso__flecha">→</span>
+      </a>
+    }
+  </div>
+
+  <!-- Info del sistema -->
+  <div class="info-sistema">
+    <p class="info-sistema__texto">
+      Sistema Escolar &nbsp;·&nbsp;
+      Usuario: {{ auth.usuarioActual?.dni }} &nbsp;·&nbsp;
+      Rol: {{ auth.usuarioActual?.rol }}
+    </p>
+  </div>
+
+</div>

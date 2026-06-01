@@ -1,0 +1,112 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Cursos</h1>
+      <p class="page__sub">Gestión de cursos por grado</p>
+    </div>
+    @if (auth.esDirector) {
+    <button class="btn btn--primary" (click)="abrirCrear()">
+      + Nuevo curso
+    </button>
+    }
+  </div>
+
+  <div class="table-card">
+    @if (cargando) {
+    <div class="empty">Cargando...</div>
+    } @else if (cursos.length === 0) {
+    <div class="empty">No hay cursos registrados</div>
+    } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Grado</th>
+          <th>Año escolar</th>
+          <th>Profesor asignado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of cursos; track c.id) {
+        <tr>
+          <td><strong>{{ c.nombre }}</strong></td>
+          <td>{{ c.grado }}</td>
+          <td>{{ c.anioEscolar }}</td>
+          <td>
+            <span class="badge" [class.badge--purple]="c.profesorId" [class.badge--amber]="!c.profesorId">
+              {{ c.profesorNombre }}
+            </span>
+          </td>
+          <td class="actions">
+            @if (auth.esDirector) {
+            <button class="btn-icon btn-icon--edit" (click)="abrirEditar(c)">✏</button>
+            <button class="btn-icon btn-icon--delete" (click)="pedirConfirmacion(c)">🗑</button> }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+    <app-confirm-dialog [visible]="mostrarConfirm" titulo="Eliminar curso"
+      [mensaje]="'¿Eliminar el curso ' + (cursoAEliminar?.nombre ?? '') + '?'" labelConfirmar="Sí, eliminar"
+      tipo="danger" (confirmado)="onConfirmado()" (cancelado)="mostrarConfirm = false">
+    </app-confirm-dialog>
+  </div>
+
+  @if (mostrarModal) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">
+          {{ editando ? 'Editar curso' : 'Nuevo curso' }}
+        </h2>
+        <button class="modal__close" (click)="cerrarModal()">✕</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="guardar()" class="modal__form">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label">Nombre del curso *</label>
+            <input class="field__input" [class.field__input--error]="
+                  campo('nombre').invalid && campo('nombre').touched" formControlName="nombre"
+              placeholder="Ej: Matemática" />
+            @if (campo('nombre').invalid && campo('nombre').touched){
+            <span class="field__error">Campo requerido</span>
+            }
+          </div>
+          <div class="field">
+            <label class="field__label">Grado *</label>
+            <select class="field__input" formControlName="grado">
+              <option value="">Seleccionar...</option>
+              @for (g of grados; track g) {
+              <option [value]="g">{{ g }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label">Año escolar *</label>
+            <input class="field__input" formControlName="anioEscolar" placeholder="2024" />
+          </div>
+          <div class="field">
+            <label class="field__label">Profesor (opcional)</label>
+            <select class="field__input" formControlName="profesorId">
+              <option [value]="null">Sin asignar</option>
+              @for (p of profesores; track p.id) {
+              <option [value]="p.id">
+                {{ p.nombre }} {{ p.apellido }}
+              </option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn--primary">
+            {{ editando ? 'Guardar cambios' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>

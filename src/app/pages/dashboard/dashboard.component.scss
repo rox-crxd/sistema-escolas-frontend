@@ -1,0 +1,208 @@
+.dash {
+  max-width: 1000px;
+
+  &__bienvenida {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  &__titulo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2C2C2A;
+    margin: 0 0 4px;
+  }
+
+  &__sub {
+    font-size: 13px;
+    color: #888780;
+    margin: 0;
+  }
+
+  &__rol {
+    font-weight: 600;
+    color: #534AB7;
+  }
+
+  &__section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444441;
+    margin: 24px 0 12px;
+  }
+}
+
+// ── Estadísticas ──────────────────────────────────
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
+
+  &__card {
+    background: #fff;
+    border: 0.5px solid #D3D1C7;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+
+    &--purple { background: #EEEDFE; }
+    &--teal   { background: #E1F5EE; }
+    &--amber  { background: #FAEEDA; }
+    &--green  { background: #EAF3DE; }
+    &--coral  { background: #FAECE7; }
+    &--blue   { background: #E6F1FB; }
+  }
+
+  &__num {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2C2C2A;
+    margin: 0;
+    line-height: 1;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #888780;
+    margin: 4px 0 0;
+  }
+}
+
+// ── Accesos rápidos ───────────────────────────────
+.accesos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.acceso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 0.5px solid transparent;
+  text-decoration: none;
+  transition: all .2s;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+
+  &--purple {
+    background: #EEEDFE;
+    border-color: #AFA9EC;
+    &:hover { background: #CECBF6; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #3C3489; }
+    .acceso__flecha { color: #534AB7; }
+  }
+
+  &--teal {
+    background: #E1F5EE;
+    border-color: #5DCAA5;
+    &:hover { background: #9FE1CB; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #085041; }
+    .acceso__flecha { color: #1D9E75; }
+  }
+
+  &--amber {
+    background: #FAEEDA;
+    border-color: #FAC775;
+    &:hover { background: #FAC775; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #633806; }
+    .acceso__flecha { color: #BA7517; }
+  }
+
+  &--coral {
+    background: #FAECE7;
+    border-color: #F0997B;
+    &:hover { background: #F5C4B3; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #993C1D; }
+    .acceso__flecha { color: #D85A30; }
+  }
+
+  &--green {
+    background: #EAF3DE;
+    border-color: #97C459;
+    &:hover { background: #C0DD97; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #27500A; }
+    .acceso__flecha { color: #3B6D11; }
+  }
+
+  &--blue {
+    background: #E6F1FB;
+    border-color: #85B7EB;
+    &:hover { background: #B5D4F4; }
+    .acceso__icono { background: #fff; }
+    .acceso__titulo { color: #0C447C; }
+    .acceso__flecha { color: #185FA5; }
+  }
+
+  &__icono {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  &__texto { flex: 1; }
+
+  &__titulo {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: #5F5E5A;
+    margin: 0;
+  }
+
+  &__flecha {
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+}
+
+// ── Info sistema ──────────────────────────────────
+.info-sistema {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 0.5px solid #D3D1C7;
+
+  &__texto {
+    font-size: 11px;
+    color: #B4B2A9;
+    text-align: center;
+    margin: 0;
+  }
+}

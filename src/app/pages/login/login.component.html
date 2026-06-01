@@ -1,0 +1,45 @@
+<div class="login">
+  <div class="login__card">
+    <div class="login__header">
+      <span class="login__icon">🎓</span>
+      <h1 class="login__title">Sistema Escolar</h1>
+      <p class="login__sub">Ingresa con tu DNI y contraseña</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="ingresar()"
+          class="login__form">
+
+      <div class="field">
+        <label class="field__label">DNI</label>
+        <input class="field__input"
+               [class.field__input--error]="dni.invalid && dni.touched"
+               formControlName="dni"
+               placeholder="12345678"
+               maxlength="8" />
+        @if (dni.invalid && dni.touched) {
+          <span class="field__error">DNI de 8 dígitos numéricos</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label">Contraseña</label>
+        <input class="field__input"
+               [class.field__input--error]="password.invalid && password.touched"
+               formControlName="password"
+               type="password"
+               placeholder="••••••••" />
+        @if (password.invalid && password.touched) {
+          <span class="field__error">
+            Mínimo 6 caracteres
+          </span>
+        }
+      </div>
+
+      <button class="login__btn"
+              type="submit"
+              [disabled]="cargando">
+        {{ cargando ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,156 @@
+<div class="page">
+
+    <!--Encabezado-->
+    <div class="page__header">
+        <div>
+            <h1 class="page__title">Alumnos</h1>
+            <p class="page__sub">Gestión de estudiantes registrados</p>
+        </div>
+        <button class="btn btn--primary" (click)="abrirCrear()">
+            + Nuevo alumno
+        </button>
+    </div>
+    <!-- Buscador -->
+    <div class="search-bar">
+        <span class="search-bar__icon">🔍</span>
+        <input class="search-bar__input" placeholder="Buscar por nombre, apellido o DNI..." (input)="buscar($event)" />
+    </div>
+    <!-- Tabla -->
+    <div class="table-card">
+        @if (cargando) {
+        <div class="empty">Cargando...</div>
+        } @else if (alumnosFiltrados.length === 0) {
+        <div class="empty">No se encontraron alumnos</div>
+        } @else {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>DNI</th>
+                    <th>Nombre completo</th>
+                    <th>Grado</th>
+                    <th>Sección</th>
+                    <th>Año escolar</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (a of alumnosFiltrados; track a.id) {
+                <tr>
+                    <td>{{ a.dni }}</td>
+                    <td>{{ a.nombre }} {{ a.apellido }}</td>
+                    <td>{{ a.grado }}</td>
+                    <td>{{ a.seccion }}</td>
+                    <td>{{ a.anioEscolar }}</td>
+                    <td>
+                        <span class="badge" [class.badge--green]="a.activo" [class.badge--red]="!a.activo">
+                            {{ a.activo ? 'Activo' : 'Inactivo' }}
+                        </span>
+                    </td>
+                    <td class="actions">
+                        <button class="btn-icon btn-icon--edit" (click)="abrirEditar(a)" title="Editar">✏</button>
+                        @if (auth.esDirector) {
+                        <button class="btn-icon btn-icon--delete" (click)="pedirConfirmacion(a)">🗑</button>
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+        <app-confirm-dialog [visible]="mostrarConfirm" titulo="Eliminar alumno" [mensaje]="'¿Eliminar a ' + (alumnoAEliminar?.nombre ?? '')
+             + ' ' + (alumnoAEliminar?.apellido ?? '') + '?
+             Esta acción no se puede deshacer.'" labelConfirmar="Sí, eliminar" tipo="danger"
+            (confirmado)="onConfirmado()" (cancelado)="mostrarConfirm = false">
+        </app-confirm-dialog>
+    </div>
+    <!-- Modal -->
+    @if (mostrarModal) {
+    <div class="modal-overlay" (click)="cerrarModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal__header">
+                <h2 class="modal__title">
+                    {{ editando ? 'Editar alumno' : 'Nuevo alumno' }}
+                </h2>
+                <button class="modal__close" (click)="cerrarModal()">✕</button>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="guardar()" class="modal__form">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label class="field__label">DNI *</label>
+                        <input class="field__input" [class.field__input--error]="
+                  campo('dni').invalid && campo('dni').touched" formControlName="dni" placeholder="12345678"
+                            maxlength="8" />
+                        @if (campo('dni').invalid && campo('dni').touched) {
+                        <span class="field__error">
+                            DNI de 8 dígitos numéricos
+                        </span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Nombre *</label>
+                        <input class="field__input" [class.field__input--error]="
+                  campo('nombre').invalid && campo('nombre').touched" formControlName="nombre" placeholder="Juan" />
+                        @if (campo('nombre').invalid && campo('nombre').touched){
+                        <span class="field__error">Campo requerido</span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Apellido *</label>
+                        <input class="field__input" [class.field__input--error]="
+                  campo('apellido').invalid && campo('apellido').touched" formControlName="apellido"
+                            placeholder="Pérez" />
+                        @if (campo('apellido').invalid
+                        && campo('apellido').touched) {
+                        <span class="field__error">Campo requerido</span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">
+                            Fecha de nacimiento *
+                        </label>
+                        <input class="field__input" type="date" formControlName="fechaNacimiento" />
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Grado *</label>
+                        <select class="field__input" formControlName="grado">
+                            <option value="">Seleccionar...</option>
+                            @for (g of grados; track g) {
+                            <option [value]="g">{{ g }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Sección *</label>
+                        <input class="field__input" formControlName="seccion" placeholder="A" maxlength="1" />
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label">Año escolar *</label>
+                        <input class="field__input" formControlName="anioEscolar" placeholder="2024" />
+                    </div>
+
+                </div>
+
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--secondary" (click)="cerrarModal()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn--primary">
+                        {{ editando ? 'Guardar cambios' : 'Registrar' }}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+    }
+</div>

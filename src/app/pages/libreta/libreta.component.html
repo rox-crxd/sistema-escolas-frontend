@@ -1,0 +1,157 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Libreta de notas</h1>
+      <p class="page__sub">Consulta y descarga libretas por alumno</p>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <div class="field" style="flex:1; max-width:320px">
+      <label class="field__label">Alumno</label>
+      <select class="field__input"
+              [(ngModel)]="alumnoSelId">
+        <option [value]="null">Seleccionar alumno...</option>
+        @for (a of alumnos; track a.id) {
+          <option [value]="a.id">
+            {{ a.nombre }} {{ a.apellido }} — {{ a.grado }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="field" style="width:150px">
+      <label class="field__label">Período</label>
+      <select class="field__input" [(ngModel)]="trimestre">
+        @for (t of trimestres; track t.valor) {
+          <option [value]="t.valor">{{ t.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field" style="width:100px">
+      <label class="field__label">Año</label>
+      <input class="field__input" [(ngModel)]="anioEscolar"
+             placeholder="2024" />
+    </div>
+
+    <button class="btn btn--primary"
+            style="align-self:flex-end"
+            [disabled]="cargando"
+            (click)="consultar()">
+      {{ cargando ? 'Consultando...' : 'Consultar' }}
+    </button>
+  </div>
+
+  <!-- Libreta -->
+  @if (libreta) {
+    <div class="libreta">
+
+      <!-- Cabecera alumno -->
+      <div class="libreta__header">
+        <div class="libreta__avatar">
+          {{ libreta.alumnoNombre.charAt(0) }}
+        </div>
+        <div class="libreta__info">
+          <h2 class="libreta__nombre">{{ libreta.alumnoNombre }}</h2>
+          <p class="libreta__detalle">
+            DNI: {{ libreta.alumnoDni }} &nbsp;·&nbsp;
+            Grado: {{ libreta.grado }} {{ libreta.seccion }}
+            &nbsp;·&nbsp; Año: {{ libreta.anioEscolar }}
+          </p>
+        </div>
+        <button class="btn btn--primary"
+                [disabled]="descargando"
+                (click)="descargarPdf()">
+          📥 {{ descargando ? 'Generando...' : 'Descargar PDF' }}
+        </button>
+      </div>
+
+      <!-- Asistencia (solo año completo) -->
+      @if (libreta.totalPresentes !== null) {
+        <div class="asistencia-row">
+          <div class="asistencia-card asistencia-card--green">
+            <span class="asistencia-card__num">
+              {{ libreta.totalPresentes }}
+            </span>
+            <span class="asistencia-card__label">Presentes</span>
+          </div>
+          <div class="asistencia-card asistencia-card--amber">
+            <span class="asistencia-card__num">
+              {{ libreta.totalTardes }}
+            </span>
+            <span class="asistencia-card__label">Tardanzas</span>
+          </div>
+          <div class="asistencia-card asistencia-card--red">
+            <span class="asistencia-card__num">
+              {{ libreta.totalFaltas }}
+            </span>
+            <span class="asistencia-card__label">Faltas</span>
+          </div>
+        </div>
+      }
+
+      <!-- Tabla de notas -->
+      <div class="table-card" style="margin-bottom:16px">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Curso</th>
+              <th>1er Trim.</th>
+              <th>2do Trim.</th>
+              <th>3er Trim.</th>
+              <th>Promedio</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of libreta.cursos; track c.cursoNombre) {
+              <tr>
+                <td><strong>{{ c.cursoNombre }}</strong></td>
+                <td class="nota-cell">
+                  {{ c.notaPrimero ?? '--' }}
+                </td>
+                <td class="nota-cell">
+                  {{ c.notaSegundo ?? '--' }}
+                </td>
+                <td class="nota-cell">
+                  {{ c.notaTercero ?? '--' }}
+                </td>
+                <td class="nota-cell">
+                  <strong>{{ c.promedioCurso ?? '--' }}</strong>
+                </td>
+                <td>
+                  <span class="badge"
+                    [class.badge--green]="c.estadoCurso==='APROBADO'"
+                    [class.badge--red]="c.estadoCurso!=='APROBADO'">
+                    {{ c.estadoCurso }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Resultado final -->
+      <div class="resultado"
+           [class.resultado--aprobado]="aprobado"
+           [class.resultado--desaprobado]="!aprobado">
+        <div class="resultado__texto">
+          <span class="resultado__label">Resultado final</span>
+          <span class="resultado__valor">
+            {{ libreta.resultadoFinal }}
+          </span>
+        </div>
+        <div class="resultado__promedio">
+          <span class="resultado__prom-label">Promedio general</span>
+          <span class="resultado__prom-num">
+            {{ libreta.promedioGeneral | number:'1.1-1' }}
+          </span>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

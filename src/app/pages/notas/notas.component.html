@@ -1,0 +1,158 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Notas</h1>
+      <p class="page__sub">Registro de notas por trimestre</p>
+    </div>
+    <button class="btn btn--primary" (click)="abrirCrear()">
+      + Registrar nota
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <div class="field" style="flex:1; max-width:320px">
+      <label class="field__label">Alumno</label>
+      <select class="field__input" (change)="onAlumnoChange($event)">
+        <option value="">Seleccionar alumno...</option>
+        @for (a of alumnos; track a.id) {
+        <option [value]="a.id">
+          {{ a.nombre }} {{ a.apellido }} — {{ a.grado }}
+        </option>
+        }
+      </select>
+    </div>
+    <div class="field" style="width:120px">
+      <label class="field__label">Año</label>
+      <input class="field__input" [(ngModel)]="anioFiltro" [ngModelOptions]="{standalone:true}" placeholder="2024" />
+    </div>
+    <button class="btn btn--secondary" style="align-self:flex-end" (click)="cargarNotas()">Buscar</button>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-card">
+    @if (notas.length === 0) {
+    <div class="empty">
+      Selecciona un alumno para ver sus notas
+    </div>
+    } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          <th>Curso</th>
+          <th>Trimestre</th>
+          <th>Nota</th>
+          <th>Estado</th>
+          <th>Año</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (n of notas; track n.id) {
+        <tr>
+          <td>{{ n.alumnoNombre }}</td>
+          <td>{{ n.cursoNombre }}</td>
+          <td>{{ labelTrimestre(n.trimestre) }}</td>
+          <td>
+            <strong style="font-size:15px">{{ n.nota }}</strong>
+            /20
+          </td>
+          <td>
+            <span class="badge" [class.badge--green]="n.nota >= 11" [class.badge--red]="n.nota < 11">
+              {{ n.nota >= 11 ? 'Aprobado' : 'Desaprobado' }}
+            </span>
+          </td>
+          <td>{{ n.anioEscolar }}</td>
+          <td class="actions">
+            <button class="btn-icon btn-icon--edit" (click)="abrirEditar(n)">✏</button>
+            <button class="btn-icon btn-icon--delete" (click)="pedirConfirmacion(n)">🗑</button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+    <app-confirm-dialog [visible]="mostrarConfirm" titulo="Eliminar nota" [mensaje]="'¿Eliminar la nota de '
+    + (notaAEliminar?.nota ?? '') + ' en '
+    + (notaAEliminar?.cursoNombre ?? '') + '?'" labelConfirmar="Sí, eliminar" tipo="danger"
+      (confirmado)="onConfirmado()" (cancelado)="mostrarConfirm = false">
+    </app-confirm-dialog>
+  </div>
+
+  <!-- Modal -->
+  @if (mostrarModal) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">
+          {{ editando ? 'Editar nota' : 'Registrar nota' }}
+        </h2>
+        <button class="modal__close" (click)="cerrarModal()">✕</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="guardar()" class="modal__form">
+        <div class="form-grid">
+
+          <div class="field field--full">
+            <label class="field__label">Alumno *</label>
+            <select class="field__input" [class.field__input--error]="
+                  campo('alumnoId').invalid && campo('alumnoId').touched" formControlName="alumnoId">
+              <option [value]="null">Seleccionar...</option>
+              @for (a of alumnos; track a.id) {
+              <option [value]="a.id">
+                {{ a.nombre }} {{ a.apellido }} — {{ a.grado }}
+              </option>
+              }
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label">Curso *</label>
+            <select class="field__input" formControlName="cursoId">
+              <option [value]="null">Seleccionar...</option>
+              @for (c of cursos; track c.id) {
+              <option [value]="c.id">
+                {{ c.nombre }} — {{ c.grado }}
+              </option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Trimestre *</label>
+            <select class="field__input" formControlName="trimestre">
+              <option value="">Seleccionar...</option>
+              @for (t of trimestres; track t.valor) {
+              <option [value]="t.valor">{{ t.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Nota (0 - 20) *</label>
+            <input class="field__input" type="number" min="0" max="20" [class.field__input--error]="
+                  campo('nota').invalid && campo('nota').touched" formControlName="nota" placeholder="15" />
+            @if (campo('nota').invalid && campo('nota').touched) {
+            <span class="field__error">
+              Nota entre 0 y 20
+            </span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label">Año escolar *</label>
+            <input class="field__input" formControlName="anioEscolar" placeholder="2024" />
+          </div>
+
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn--primary">
+            {{ editando ? 'Guardar cambios' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>

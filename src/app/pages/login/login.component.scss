@@ -1,0 +1,81 @@
+.login {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #534AB7 0%, #3C3489 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  &__card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  &__header { text-align: center; margin-bottom: 28px; }
+  &__icon   { font-size: 44px; display: block; margin-bottom: 10px; }
+
+  &__title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2A;
+    margin: 0 0 6px;
+  }
+
+  &__sub {
+    font-size: 13px;
+    color: #888780;
+    margin: 0;
+  }
+
+  &__form { display: flex; flex-direction: column; gap: 16px; }
+
+  &__btn {
+    margin-top: 8px;
+    padding: 12px;
+    background: #534AB7;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+
+    &:hover:not(:disabled) { background: #3C3489; }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  &__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444441;
+  }
+
+  &__input {
+    padding: 10px 12px;
+    border: 1.5px solid #D3D1C7;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #2C2C2A;
+    transition: border-color .15s;
+    outline: none;
+
+    &:focus        { border-color: #534AB7; }
+    &--error       { border-color: #D85A30; }
+  }
+
+  &__error {
+    font-size: 11px;
+    color: #D85A30;
+  }
+}

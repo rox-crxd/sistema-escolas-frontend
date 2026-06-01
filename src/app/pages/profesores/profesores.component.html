@@ -1,0 +1,213 @@
+<div class="page">
+
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Profesores y Directores</h1>
+      <p class="page__sub">Gestión de usuarios del sistema</p>
+    </div>
+    <button class="btn btn--primary" (click)="abrirCrear()">
+      + Nuevo usuario
+    </button>
+  </div>
+
+  <!-- Contadores -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <p class="stat-card__num">
+        {{ usuarios.length }}
+      </p>
+      <p class="stat-card__label">Total usuarios</p>
+    </div>
+    <div class="stat-card stat-card--purple">
+      <p class="stat-card__num">
+        {{ usuarios | rolCount:'PROFESOR' }}
+      </p>
+      <p class="stat-card__label">Profesores</p>
+    </div>
+    <div class="stat-card stat-card--teal">
+      <p class="stat-card__num">
+        {{ usuarios | rolCount:'DIRECTOR' }}
+      </p>
+      <p class="stat-card__label">Directores</p>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-card">
+    @if (cargando) {
+      <div class="empty">Cargando...</div>
+    } @else if (usuarios.length === 0) {
+      <div class="empty">No hay usuarios registrados</div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Nombre completo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios; track u.id) {
+            <tr>
+              <td>{{ u.dni }}</td>
+              <td>
+                <div class="user-cell">
+                  <div class="user-cell__avatar">
+                    {{ u.nombre.charAt(0) }}{{ u.apellido.charAt(0) }}
+                  </div>
+                  <div>
+                    <p class="user-cell__name">
+                      {{ u.nombre }} {{ u.apellido }}
+                    </p>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge"
+                  [class.badge--purple]="u.rol === 'PROFESOR'"
+                  [class.badge--green]="u.rol === 'DIRECTOR'">
+                  {{ u.rol }}
+                </span>
+              </td>
+              <td>
+                <span class="badge"
+                  [class.badge--green]="u.activo"
+                  [class.badge--red]="!u.activo">
+                  {{ u.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="btn-icon btn-icon--edit"
+                        (click)="abrirEditar(u)"
+                        title="Editar">✏</button>
+                <button class="btn-icon btn-icon--delete"
+                        (click)="pedirConfirmacion(u)"
+                        title="Eliminar">🗑</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+      <app-confirm-dialog
+    [visible]="mostrarConfirm"
+    titulo="Eliminar usuario"
+    [mensaje]="'¿Dar de baja a '
+      + (usuarioAEliminar?.nombre ?? '') + ' '
+      + (usuarioAEliminar?.apellido ?? '') + '?'"
+    labelConfirmar="Sí, eliminar"
+    tipo="danger"
+    (confirmado)="onConfirmado()"
+    (cancelado)="mostrarConfirm = false">
+  </app-confirm-dialog>
+
+  </div>
+
+  <!-- Modal -->
+  @if (mostrarModal) {
+    <div class="modal-overlay" (click)="cerrarModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2 class="modal__title">
+            {{ editando ? 'Editar usuario' : 'Nuevo usuario' }}
+          </h2>
+          <button class="modal__close"
+                  (click)="cerrarModal()">✕</button>
+        </div>
+
+        <form [formGroup]="form"
+              (ngSubmit)="guardar()"
+              class="modal__form">
+          <div class="form-grid">
+
+            <div class="field">
+              <label class="field__label">DNI *</label>
+              <input class="field__input"
+                [class.field__input--error]="
+                  campo('dni').invalid && campo('dni').touched"
+                formControlName="dni"
+                placeholder="12345678"
+                maxlength="8" />
+              @if (campo('dni').invalid && campo('dni').touched) {
+                <span class="field__error">
+                  DNI de 8 dígitos numéricos
+                </span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label">Rol *</label>
+              <select class="field__input"
+                      formControlName="rol">
+                @for (r of roles; track r.valor) {
+                  <option [value]="r.valor">{{ r.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label">Nombre *</label>
+              <input class="field__input"
+                [class.field__input--error]="
+                  campo('nombre').invalid && campo('nombre').touched"
+                formControlName="nombre"
+                placeholder="María" />
+              @if (campo('nombre').invalid
+                   && campo('nombre').touched) {
+                <span class="field__error">Campo requerido</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label">Apellido *</label>
+              <input class="field__input"
+                [class.field__input--error]="
+                  campo('apellido').invalid
+                  && campo('apellido').touched"
+                formControlName="apellido"
+                placeholder="García" />
+              @if (campo('apellido').invalid
+                   && campo('apellido').touched) {
+                <span class="field__error">Campo requerido</span>
+              }
+            </div>
+
+            <div class="field field--full">
+              <label class="field__label">
+                Contraseña {{ editando ? '(dejar vacío para no cambiar)' : '*' }}
+              </label>
+              <input class="field__input"
+                type="password"
+                [class.field__input--error]="
+                  campo('password').invalid
+                  && campo('password').touched"
+                formControlName="password"
+                placeholder="••••••••" />
+              @if (campo('password').invalid
+                   && campo('password').touched) {
+                <span class="field__error">
+                  Mínimo 6 caracteres
+                </span>
+              }
+            </div>
+
+          </div>
+
+          <div class="modal__actions">
+            <button type="button"
+                    class="btn btn--secondary"
+                    (click)="cerrarModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn--primary">
+              {{ editando ? 'Guardar cambios' : 'Registrar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

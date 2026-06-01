@@ -1,0 +1,94 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+  animation: fadeIn .2s ease;
+}
+
+.dialog {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px 28px 24px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  animation: popIn .25s ease;
+
+  &__icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin: 0 auto 16px;
+
+    &--danger  { background: #FAECE7; }
+    &--warning { background: #FAEEDA; }
+  }
+
+  &__title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #2C2C2A;
+    margin: 0 0 8px;
+  }
+
+  &__mensaje {
+    font-size: 13px;
+    color: #5F5E5A;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  &__btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+
+    &--cancel {
+      background: #F1EFE8;
+      color: #444441;
+      border: 0.5px solid #D3D1C7;
+      &:hover { background: #D3D1C7; }
+    }
+
+    &--danger {
+      background: #D85A30;
+      color: #fff;
+      &:hover { background: #993C1D; }
+    }
+
+    &--warning {
+      background: #EF9F27;
+      color: #fff;
+      &:hover { background: #BA7517; }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
